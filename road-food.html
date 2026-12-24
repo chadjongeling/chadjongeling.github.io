@@ -50,6 +50,14 @@ select,input[type=time]{min-height:46px;width:100%;border:1px solid var(--line);
 .strip{position:relative;height:112px;margin:18px 10px 6px}
 .strip i{position:absolute;top:50px;left:0;right:0;height:8px;border-radius:9px;background:rgb(255 255 255/.28)}
 .strip u{position:absolute;top:45px;width:5px;height:18px;margin-left:-2px;border-radius:3px;background:#bfe3f8}
+.strip{touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px}
+.strip:focus-visible{outline-color:#fff}
+.strip .th{position:absolute;top:40px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#e8590c;border:3px solid #fff;box-shadow:0 2px 8px rgb(0 20 45/.45);pointer-events:none}
+.strip .bb{position:absolute;top:2px;transform:translateX(-50%);background:#fff;color:#00386c;font-weight:700;font-size:14px;line-height:1.3;padding:4px 12px;border-radius:50px;white-space:nowrap;visibility:hidden;pointer-events:none}
+.strip.on .bb{visibility:visible}.strip.on span{opacity:0}
+header .hint{font-size:14px;margin-top:8px}
+body[data-v=map] header{padding:14px 0 12px}body[data-v=map] h1{font-size:24px;margin:0}body[data-v=map] header p:not(.hint),body[data-v=map] .key{display:none}body[data-v=map] .strip{margin-top:6px;margin-bottom:0;height:102px}body[data-v=map] header .hint{margin-top:0}
+body[data-v=map] main{display:flex;flex-direction:column}body[data-v=map] #flt{order:2;margin:0 0 40px}#map{padding:12px 0 20px}body[data-v=map] .mapbox{margin-top:0}
 .strip u.t1{top:38px;height:32px;background:#fff}
 .strip span{position:absolute;font-size:13px;line-height:1.15;transform:translateX(-50%);white-space:nowrap}
 .strip span.up{top:12px}.strip span.dn{top:80px}
@@ -83,8 +91,9 @@ a{color:var(--blue)}
 <header><div class="in">
 <h1>Christmas Day road food</h1>
 <p>Quick places to eat on Friday, Dec 25, 2026, from Oklahoma City to Galveston on I&#8209;35 and I&#8209;45.</p>
-<div class="strip" id="strip" role="img" aria-label="Open stops along the 497 mile route"></div>
+<div class="strip" id="strip" role="slider" tabindex="0" aria-label="Move the map along the route" aria-valuemin="0" aria-valuemax="497" aria-valuenow="0"></div>
 <div class="key"><span><em></em>Confirmed open</span><span><em class="b"></em>Likely open</span></div>
+<p class="hint">Drag along the route to move the map.</p>
 </div></header>
 <nav><div class="in" role="tablist">
 <button role="tab" id="tn" data-v="near">Near me</button><button role="tab" id="tm" data-v="map">Map</button><button role="tab" id="tp" data-v="plan">Plan</button><button role="tab" id="tw" data-v="who">Closed</button>
@@ -101,19 +110,20 @@ a{color:var(--blue)}
 <div class="row"><label class="f">Or pick the closest town<select id="town"><option value="">Choose a town</option></select></label></div>
 <label class="chk"><input type="checkbox" id="c1">Also show places to call first (McDonald's, Jack in the Box, more)</label>
 <div class="say" id="msg" role="status">Tap the button and allow location. Your location stays on your phone.</div>
+<p class="say why" hidden></p>
 <div id="nl"></div>
 </section>
-<section id="map" hidden>
-<h2>Map of open stops</h2>
-<div class="row"><label class="f">Zoom to<select id="mz"><option value="">Whole route</option></select></label><label class="f">Where we'll be in<select id="hr"><option value="">Pick a time</option></select></label></div>
-<div class="say" id="am" role="status"></div>
-<label class="chk"><input type="checkbox" id="c4">Also show places to call first</label>
+<section id="map" aria-label="Map of open stops" hidden>
 <div class="mapbox"><canvas id="cv" tabindex="0" role="application" aria-label="Map of the route and open stops. Use arrow keys to move and plus or minus to zoom. The Near me and Plan tabs list the same stops."></canvas>
 <div class="zb"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zm" aria-label="Show my location"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="M10 0v4M10 16v4M0 10h4M16 10h4"/></svg></button></div>
 <span class="att">© OpenStreetMap</span></div>
 <div class="mk"><span><i class="c1"></i>Confirmed open</span><span><i class="c2"></i>Likely open</span><span id="l3" hidden><i class="c3"></i>Call first</span><span id="l4" hidden><i class="c4"></i>You</span><span id="l5" hidden><i class="c5"></i>Where we'll be</span></div>
+<p class="say why" hidden></p>
 <div class="say" id="mm" role="status">Tap a dot to see the place.</div>
 <div class="list" id="mc"></div>
+<div class="row" style="margin-top:14px"><label class="f">Zoom to<select id="mz"><option value="">Whole route</option></select></label><label class="f">Where we'll be in<select id="hr"><option value="">Pick a time</option></select></label></div>
+<div class="say" id="am" role="status"></div>
+<label class="chk"><input type="checkbox" id="c4">Also show places to call first</label>
 <div id="ma"></div>
 </section>
 <section id="plan" hidden>
@@ -122,6 +132,7 @@ a{color:var(--blue)}
 <label class="chk"><input type="checkbox" id="c2">Also show places to call first</label>
 <label class="chk"><input type="checkbox" id="c3">Only show our picks</label>
 <div class="say" id="pm" role="status"></div>
+<p class="say why" hidden></p>
 <div id="pl"></div>
 </section>
 <section id="who" hidden>
@@ -384,6 +395,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mem={get(k){try{return JSON.parse(localStorage.getItem('xmasfood.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('xmasfood.'+k,JSON.stringify(v))}catch(e){}}};
 const id=s=>s.b+'|'+s.a+'|'+s.c;
 const off=new Set(mem.get('off')||['c:Seafood']),ok=s=>!off.has('c:'+s.g)&&!off.has('t:'+s.v);
+// If the filter leaves only call-first places, show them even when the box isn't ticked.
+const only3=()=>!S.some(s=>s.t<3&&ok(s))&&S.some(ok),calls=k=>$(k).checked||only3();
+const WHY='Everything left in your food filter is a place to call first. None has confirmed Christmas hours.';
 const NONE='<p>No stops match your filters here. Open "Filter by food type" and turn something back on.</p>';
 let picks=new Set(mem.get('picks')||[]),pos=null,watch=null;
 
@@ -407,7 +421,7 @@ const card=(s,right,shut)=>{const q=encodeURIComponent(s.b.replace(' travel stop
 function near(){
   if(!pos){$('nl').innerHTML='';return}
   const live=xmas(),n=nowMin();
-  const all=S.filter(s=>(s.t<3||$('c1').checked)&&ok(s)&&(!live||openAt(s,n+Math.max(0,s.m-pos.m)/MPH*60)));
+  const all=S.filter(s=>(s.t<3||calls('c1'))&&ok(s)&&(!live||openAt(s,n+Math.max(0,s.m-pos.m)/MPH*60)));
   if(pos.off>12){
     const l=all.map(s=>[miles(pos.y,pos.x,s.y,s.x),s]).sort((a,b)=>a[0]-b[0]).slice(0,12);
     $('nl').innerHTML='<h3>Closest stops, straight-line distance</h3><div class="list">'+l.map(([d,s])=>card(s,Math.round(d)+' mi')).join('')+'</div>';return}
@@ -417,7 +431,7 @@ function near(){
   $('nl').innerHTML=sec('Right around here',here,()=>'away')+sec('Coming up toward Galveston',ahead,()=>'ahead')+sec('Just behind us',back,()=>'back')||NONE;
 }
 function plan(){
-  const e=$('eat').value,c=$('c2').checked,only=$('c3').checked;
+  const e=$('eat').value,c=calls('c2'),only=$('c3').checked;
   let l=S.filter(s=>(s.t<3||c||only)&&(!only||picks.has(id(s)))&&(only||ok(s)));
   if(e!=='')l=l.filter(s=>Math.abs(eta(s.m)-e)<=30&&openAt(s,eta(s.m)));
   const arr=clock(eta(END));
@@ -426,7 +440,7 @@ function plan(){
     if(w<-31||w>END+31)m='You won\'t be on the road then. '+m;
     else{const t=T.reduce((a,b)=>Math.abs(b[1]-w)<Math.abs(a[1]-w)?b:a);m=`Around <b>${clock(+e)}</b> you should be near <b>${t[0]}</b>. These stops are within 30 minutes of that and should be open when you get there. `+m}}
   $('pm').innerHTML=m;
-  $('pl').innerHTML=Z.map(([n,a],i)=>{const b=Z[i+1]?Z[i+1][1]:999,z=l.filter(s=>s.m>=a&&s.m<b);return z.length?`<h3>${n}</h3><div class="list">${z.map(s=>card(s,clock(eta(s.m)),!openAt(s,eta(s.m)%1440))).join('')}</div>`:''}).join('')||(only?'<p>No picks here yet. Tap Pick on any stop to save it on this phone.</p>':'<p>No open stops match. Try a different time, or turn something back on in the filter.</p>');
+  $('pl').innerHTML=Z.map(([n,a],i)=>{const b=Z[i+1]?Z[i+1][1]:999,z=l.filter(s=>s.m>=a&&s.m<b);return z.length?`<h3>${n}</h3><div class="list">${z.map(s=>card(s,clock(eta(s.m)),!openAt(s,eta(s.m)%1440))).join('')}</div>`:''}).join('')||(only?'<p>No picks here yet. Tap Pick on any stop to save it on this phone.</p>':'<p>No stops match. Try a different time, or turn something back on in the filter.</p>');
 }
 // Map: a canvas drawn from outlines stored in this page, so it needs no signal.
 const PX=x=>(x+180)/360,PY=y=>(1-Math.log(Math.tan(Math.PI/4+y*Math.PI/360))/Math.PI)/2;
@@ -437,7 +451,7 @@ let W=0,H=0,vz=null,vx=0,vy=0,sel=null,locate=false,follow=false,raf=0;
 const ZMIN=()=>Math.min(W/.0125,H/.0225),ZMAX=6e6;
 const sx=x=>(x-vx)*vz+W/2,sy=y=>(y-vy)*vz+H/2;
 const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
-const shown=()=>S.filter(s=>(s.t<3||$('c4').checked)&&ok(s));
+const shown=()=>S.filter(s=>(s.t<3||calls('c4'))&&ok(s));
 const ld=(l,d)=>{const t=document.documentElement.dataset.theme;return(t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches)?d:l};
 function fit(pts,pad=36){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
   vx=(a+b)/2;vy=(c+d)/2;vz=Math.min(ZMAX,(W-2*pad)/Math.max(b-a,1e-6),(H-2*pad)/Math.max(d-c,1e-6));redraw()}
@@ -467,6 +481,7 @@ function draw(){
   for(const[n,m]of[['I-35',30],['I-35',75],['I-35',118],['I-35',152],['I-45',228],['I-45',280],['I-45',338],['I-45',364],['I-45',392],['I-45',436],['I-45',486]]){const p=at(m);label(n,sx(p[0])-46,sy(p[1])+4,'700 12px Heebo,sans-serif',ld('#0072b4','#62bdf2'))}
   const seen={};for(const[n,a]of GP.r){const p=a[a.length>>1],x=sx(p[0]),y=sy(p[1]);if((seen[n]||[]).some(q=>Math.hypot(q[0]-x,q[1]-y)<190))continue;if(x>0&&x<W&&y>0&&y<H&&label(n,x-14,y+4,'400 12px Heebo,sans-serif',mute))(seen[n]=seen[n]||[]).push([x,y])}
   if(fut){const x=sx(fut.x),y=sy(fut.y);cx.beginPath();cx.arc(x,y,11,0,7);cx.fillStyle='#e8590c';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke();cx.font='700 14px Heebo,sans-serif';const w=cx.measureText(fut.t).width+14;cx.fillStyle='#e8590c';cx.beginPath();cx.roundRect(x-w/2,y-39,w,23,11);cx.fill();cx.fillStyle='#fff';cx.fillText(fut.t,x-w/2+7,y-22)}
+  if(!drag)thumb(snap(360/Math.PI*Math.atan(Math.exp((1-2*vy)*Math.PI))-90,vx*360-180).m);
   if(pos&&pos.x!=null){const x=sx(PX(pos.x)),y=sy(PY(pos.y));cx.beginPath();cx.arc(x,y,9,0,7);cx.fillStyle='#d6336c';cx.fill();cx.lineWidth=3;cx.strokeStyle='#fff';cx.stroke()}
 }
 // Where we'll be: drive forward from the live spot, the chosen town, or the planned departure.
@@ -487,7 +502,7 @@ function ahead(move){
 const at=m=>{let i=1;while(i<R.length-1&&R[i][2]<m)i++;const p=R[i-1],q=R[i],t=q[2]>p[2]?(m-p[2])/(q[2]-p[2]):0;return[PX(p[1]+t*(q[1]-p[1])),PY(p[0]+t*(q[0]-p[0]))]};
 const TP=Object.fromEntries(T.map(t=>[t[0],at(t[1])]));
 function size(){const b=cv.getBoundingClientRect(),dpr=Math.min(3,devicePixelRatio||1);if(!b.width)return;W=b.width;H=b.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(vz==null)fit(RP);else redraw()}
-function mapShow(){size();$('l3').hidden=!$('c4').checked;$('l4').hidden=!(pos&&pos.x!=null);ahead()}
+function mapShow(){size();$('l3').hidden=!calls('c4');$('l4').hidden=!(pos&&pos.x!=null);ahead()}
 function mapPos(){$('l4').hidden=false;const x=PX(pos.x),y=PY(pos.y);if(locate){locate=false;follow=true;$('mz').value='';mapTo(x,y)}else if(follow&&(Math.abs(sx(x)-W/2)>W*.3||Math.abs(sy(y)-H/2)>H*.3)){vx=x;vy=y;clampV()}if($('hr').value)ahead();redraw()}
 function mapTo(x,y,z=3.2e5){vx=x;vy=y;vz=z;clampV();redraw()}
 function pickAt(x,y){
@@ -497,6 +512,22 @@ function pickAt(x,y){
   if(g.length>1&&sp>3&&vz<ZMAX*.9){sel=null;$('mc').innerHTML='';zoom(Math.min(8,Math.max(2.5,60/sp)),x,y);$('mm').textContent=`${g.length} places are close together here. Tap again to pick one.`;return}
   sel=g[0];const w=pos&&pos.x!=null?Math.round(miles(pos.y,pos.x,sel.y,sel.x))+' mi':'Mile '+Math.round(sel.m);
   $('mm').textContent=g.length>1?`${g.length} places here:`:'';$('mc').innerHTML=g.map(s=>card(s,w)).join('');redraw()}
+// The strip in the header is a slider for the map, and follows the map when you move that instead.
+let drag=null;
+const town=m=>T.reduce((a,b)=>Math.abs(b[1]-m)<Math.abs(a[1]-m)?b:a)[0].replace('Downtown ','');
+function thumb(m){const e=$('strip'),t=e.querySelector('.th'),b=e.querySelector('.bb'),w=e.clientWidth;t.style.left=m/END*100+'%';b.textContent=town(m)+' · mile '+Math.round(m);
+  const h=b.offsetWidth/2;b.style.left=Math.max(h-6,Math.min(w-h+6,m/END*w))+'px';e.setAttribute('aria-valuenow',Math.round(m));e.setAttribute('aria-valuetext',b.textContent)}
+function scrub(m){
+  m=Math.max(0,Math.min(END,m));if($('map').hidden){history.replaceState(null,'','#map');show('map');scrollTo(0,0)}
+  follow=false;sel=null;$('mc').innerHTML='';$('mz').value='';const p=at(m);mapTo(p[0],p[1],vz<W/.0032?W/.0021:vz);thumb(m);
+  const inv=s=>Math.abs(sx(s.px)-W/2)<W/2&&Math.abs(sy(s.py)-H/2)<H/2,n=shown().filter(inv).length,hid=S.filter(s=>(s.t<3||calls('c4'))&&!ok(s)&&inv(s)).length;
+  $('mm').textContent=`Near ${town(m)}. ${n===1?'1 place':n+' places'} on the map here.${n?' Tap a dot to see one.':''}${hid?` Your food filter is hiding ${hid} more. Change it at the bottom of this page.`:''}`}
+const sm=e=>{const b=$('strip').getBoundingClientRect();return(e.clientX-b.left)/b.width*END};
+$('strip').onpointerdown=e=>{if(e.button)return;drag={x:e.clientX,go:false,id:e.pointerId};try{$('strip').setPointerCapture(e.pointerId)}catch(_){}};
+$('strip').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.go&&Math.abs(e.clientX-drag.x)<5)return;drag.go=true;$('strip').classList.add('on');scrub(sm(e))};
+$('strip').onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;scrub(sm(e));drag=null;$('strip').classList.remove('on')};
+$('strip').onpointercancel=()=>{drag=null;$('strip').classList.remove('on')};
+$('strip').onkeydown=e=>{const n=+$('strip').getAttribute('aria-valuenow'),d={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10,PageUp:50,PageDown:-50}[e.key];if(e.key==='Home')scrub(0);else if(e.key==='End')scrub(END);else if(d)scrub(n+d);else return;e.preventDefault()};
 const pt=new Map();let mv=0,pd=0;
 const loc=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!pt.size)mv=0;pt.set(e.pointerId,loc(e));pd=0};
@@ -510,14 +541,16 @@ cv.onkeydown=e=>{const d={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-60],Ar
 $('zi').onclick=()=>zoom(1.8);$('zo').onclick=()=>zoom(1/1.8);
 $('zm').onclick=()=>{locate=true;if(pos&&pos.x!=null)mapPos();else find()};
 $('mz').onchange=e=>{follow=false;if(e.target.value==='')fit(RP);else mapTo(...TP[T[+e.target.value][0]],2.6e5)};
-const mapReset=()=>{sel=null;$('mc').innerHTML='';$('mm').textContent='Tap a dot to see the place.';$('l3').hidden=!$('c4').checked;ahead()};
+const mapReset=()=>{sel=null;$('mc').innerHTML='';$('mm').textContent='Tap a dot to see the place.';$('l3').hidden=!calls('c4');ahead()};
 $('hr').onchange=()=>ahead(true);
 $('c4').onchange=mapReset;
 function filt(){
   const mk=(k,p)=>{const n={};for(const s of S)n[s[k]]=(n[s[k]]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a]).map(v=>`<button data-f="${esc(p+v)}" aria-pressed="${!off.has(p+v)}">${esc(v)}</button>`).join('')};
   $('fcu').innerHTML=mk('g','c:');$('fty').innerHTML=mk('v','t:');fcount()}
 const fcount=()=>{const h=[...off].map(k=>k.slice(2));$('fc').textContent=!h.length?'Showing all':h.length<3?h.join(', ')+' hidden':h.length+' hidden'};
-const refilt=()=>{mem.set('off',[...off]);fcount();mapReset();near();plan()};
+const ticks=()=>{const o3=only3();for(const e of document.querySelectorAll('.why')){e.hidden=!o3;e.textContent=WHY}
+  $('tk').innerHTML=S.filter(s=>(s.t<3||o3)&&ok(s)).map(s=>`<u class="${s.t===1?'t1':''}" style="left:${s.m/END*100}%"></u>`).join('')};
+const refilt=()=>{mem.set('off',[...off]);fcount();ticks();mapReset();near();plan()};
 $('flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f;off.has(k)?off.delete(k):off.add(k);b.setAttribute('aria-pressed',!off.has(k));refilt()});
 $('frs').onclick=()=>{off.clear();filt();refilt()};
 addEventListener('resize',()=>{if(!$('map').hidden)size()});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redraw);
@@ -543,7 +576,7 @@ $('c1').onchange=near;
 for(const k of['dep','brk','eat','c2','c3'])$(k).addEventListener('change',()=>{mem.set('plan',{dep:$('dep').value,brk:$('brk').value,eat:$('eat').value,c2:$('c2').checked});plan()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;picks.has(k)?picks.delete(k):picks.add(k);mem.set('picks',[...picks]);
   for(const x of document.querySelectorAll('[data-p]'))if(x.dataset.p===k){x.setAttribute('aria-pressed',picks.has(k));x.textContent=picks.has(k)?'Picked':'Pick'}});
-function show(v){$('flt').hidden=v==='who';for(const b of document.querySelectorAll('nav button')){const on=b.dataset.v===v;b.setAttribute('aria-selected',on);$(b.dataset.v).hidden=!on}v==='near'?near():v==='plan'?plan():v==='map'&&mapShow()}
+function show(v){document.body.dataset.v=v;$('flt').hidden=v==='who';for(const b of document.querySelectorAll('nav button')){const on=b.dataset.v===v;b.setAttribute('aria-selected',on);$(b.dataset.v).hidden=!on}v==='near'?near():v==='plan'?plan():v==='map'&&mapShow()}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.v);show(b.dataset.v)};
 addEventListener('hashchange',()=>route());
 const route=()=>show(['near','map','plan','who'].includes(location.hash.slice(1))?location.hash.slice(1):'near');
@@ -552,8 +585,8 @@ for(const k of['town','mz'])$(k).innerHTML+=T.map((t,i)=>`<option value="${i}">$
 for(let h=6;h<=21;h++)$('eat').innerHTML+=`<option value="${h*60}">${clock(h*60)}</option>`;
 for(let h=.5;h<=8;h+=h<4?.5:1)$('hr').innerHTML+=`<option value="${h}">${h===.5?'30 minutes':h===1?'1 hour':h+' hours'}</option>`;
 filt();
-$('strip').innerHTML='<i></i>'+S.filter(s=>s.t<3).map(s=>`<u class="${s.t===1?'t1':''}" style="left:${s.m/END*100}%"></u>`).join('')
-  +[['OKC',0,'dn'],['Ardmore',95,'up'],['Dallas',204,'dn'],['Corsicana',263,'up'],['Houston',447,'dn'],['Galveston',END,'up end']].map(([n,m,c])=>`<span class="${c}" style="left:${m/END*100}%">${n}</span>`).join('');
+$('strip').innerHTML='<i></i><div id="tk"></div>'
+  +[['OKC',0,'dn'],['Ardmore',95,'up'],['Dallas',204,'dn'],['Corsicana',263,'up'],['Houston',447,'dn'],['Galveston',END,'up end']].map(([n,m,c])=>`<span class="${c}" style="left:${m/END*100}%">${n}</span>`).join('')+'<div class="bb"></div><div class="th"></div>';ticks();thumb(0);
 const o=mem.get('plan');if(o){if(o.dep)$('dep').value=o.dep;if(o.brk)$('brk').value=o.brk;$('eat').value=o.eat||'';$('c2').checked=!!o.c2}
 route();
 }
