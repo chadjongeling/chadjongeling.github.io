@@ -84,7 +84,7 @@ body[data-v=map] main{flex:1;min-height:0;display:flex;max-width:none;width:100%
 .top select,.top button{min-height:46px;border-radius:50px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;box-shadow:0 2px 8px rgb(0 30 60/.18);margin:0}
 .top select{flex:1 1 auto;max-width:300px;padding:0 10px 0 16px}.top select.on{background:#c2410c;border-color:#c2410c;color:#fff}.top select option{background:var(--card);color:var(--ink)}
 .top button{flex:none;padding:0 16px;margin-left:auto}
-#me{position:absolute;left:10px;bottom:76px;min-height:52px;border:0;border-radius:50px;background:#c2255c;color:#fff;font-weight:700;font-size:16px;padding:0 18px;white-space:nowrap;box-shadow:0 4px 16px rgb(0 20 45/.4)}
+#me{position:absolute;left:10px;bottom:98px;min-height:52px;border:0;border-radius:50px;background:#c2255c;color:#fff;font-weight:700;font-size:16px;padding:0 18px;white-space:nowrap;box-shadow:0 4px 16px rgb(0 20 45/.4)}
 #mapbox.open #me,#mapbox.open .mk{display:none}
 #ts{position:absolute;left:10px;right:64px;top:64px;max-width:420px;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 2px 12px rgb(0 30 60/.25);padding:9px 14px;font-size:15px;line-height:1.4;display:flex;gap:8px;align-items:start}#ts:has(#mm:empty){display:none}#mm{flex:1}
 #ts button,#sx{width:44px;height:44px;flex:none;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;padding:0}#ts button{margin:-9px -12px -9px 0}
@@ -527,7 +527,7 @@ function near(){
     const l=all.map(s=>[miles(pos.y,pos.x,s.y,s.x),s]).sort((a,b)=>a[0]-b[0]).slice(0,12);
     $('nl').innerHTML='<h3>Closest stops, straight-line distance</h3><div class="list">'+l.map(([d,s])=>card(s,Math.round(d)+' mi')).join('')+'</div>';return}
   const g=all.map(s=>[s.m-pos.m,s]),f=d=>Math.abs(d)<10?Math.abs(d).toFixed(1):Math.round(Math.abs(d));
-  const here=g.filter(([d])=>Math.abs(d)<=3).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0])),ahead=g.filter(([d])=>d>3).slice(0,16),back=g.filter(([d])=>d<-3&&d>=-20).slice(-4).reverse();
+  const here=g.filter(([d])=>Math.abs(d)<=3).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0])),ahead=g.filter(([d])=>d>3).slice(0,24),back=g.filter(([d])=>d<-3&&d>=-20).slice(-4).reverse();
   const sec=(t,l,w)=>l.length?`<h3>${t}</h3><div class="list">${l.map(([d,s])=>card(s,f(d)+' mi '+w(d))).join('')}</div>`:'';
   $('nl').innerHTML=sec('Right around here',here,()=>'away')+sec('Coming up toward Galveston',ahead,()=>'ahead')+sec('Just behind us',back,()=>'back')||NONE;
 }
@@ -611,8 +611,8 @@ function ahead(move){
   if(move||mode==='ahead'){
     if(move)toast('');
     const from=gps?'driving from where you are now':live?`leaving ${$('town').selectedOptions[0].text} now`:`leaving OKC at ${clock(leave())}`;
-    const near=shown().filter(s=>Math.abs(s.m-m)<=15&&openAt(s,(t+(s.m-m)/MPH*60)%1440)).sort((a,b)=>Math.abs(a.m-m)-Math.abs(b.m-m)).slice(0,12);
-    sheet('ahead',(go===0?`You'd still be getting to the highway, ${from}.`:`${m>=END?'In':'Near'} <b>${m>=END?'Galveston':name}</b> around <b>${clock(t)}</b>, ${from}. `)+(near.length?`${near.length===1?'1 place':near.length+' places'} nearby should be open then.${near.length>1?' Swipe to see them.':''}`:'Nothing on our list is open there then. Try another time.'),near,s=>{const d=Math.round(s.m-m);return m>=END?'Mile '+Math.round(s.m):Math.abs(d)<1?'Right there':Math.abs(d)+(d>0?' mi past':' mi before')})}
+    const near=shown().filter(s=>Math.abs(s.m-m)<=15&&openAt(s,(t+(s.m-m)/MPH*60)%1440)).sort((a,b)=>(a.t===3)-(b.t===3)||Math.abs(a.m-m)-Math.abs(b.m-m)).slice(0,12),iffy=near.some(s=>s.t===3);
+    sheet('ahead',(go===0?`You'd still be getting to the highway, ${from}.`:`${m>=END?'In':'Near'} <b>${m>=END?'Galveston':name}</b> around <b>${clock(t)}</b>, ${from}. `)+(near.length?`${near.length===1?'1 place':near.length+' places'} nearby ${iffy?'may':'should'} be open then.${near.length>1?' Swipe to see them'+(iffy&&near[0].t<3?', confirmed or likely first.':'.'):''}`:'Nothing on our list is open there then. Try another time.'),near,s=>{const d=Math.round(s.m-m);return m>=END?'Mile '+Math.round(s.m):Math.abs(d)<1?'Right there':Math.abs(d)+(d>0?' mi past':' mi before')})}
   if(move){follow=false;mapTo(p[0],p[1],W/.0021);lift(p[0],p[1])}else redraw()}
 const at=m=>{let i=1;while(i<R.length-1&&R[i][2]<m)i++;const p=R[i-1],q=R[i],t=q[2]>p[2]?(m-p[2])/(q[2]-p[2]):0;return[PX(p[1]+t*(q[1]-p[1])),PY(p[0]+t*(q[0]-p[0]))]};
 const TP=Object.fromEntries(T.map(t=>[t[0],at(t[1])]));
@@ -661,7 +661,8 @@ $('zm').onclick=$('me').onclick=()=>{locate=true;shut();if(pos&&pos.x!=null)mapP
 $('zw').onclick=()=>{follow=false;shut();fit(RP,50)};
 const mapReset=()=>{if(mode==='pick')shut();key='';$('l3').hidden=!calls();ahead()};
 $('hr').onchange=()=>ahead(true);
-$('cf').checked=!!mem.get('cf');$('cf').onchange=()=>{mem.set('cf',$('cf').checked);mapReset();near();plan()};
+// Call-first places show unless this phone turned them off.
+$('cf').checked=mem.get('calls')!==false;$('cf').onchange=()=>{mem.set('calls',$('cf').checked);mapReset();near();plan()};
 for(const b of[$('fb'),$('fb2')])b.onclick=()=>$('flt').showModal();
 $('fd').onclick=()=>$('flt').close();
 function filt(){
